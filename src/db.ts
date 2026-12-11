@@ -5,11 +5,23 @@ export type Tache = { id: number; libelle: string; ordre: number }
 export type Coche = { sourate: number; tache: number; date: string }
 // Notes « Ce que j'ai appris » : une par sourate, en HTML produit par l'éditeur.
 export type Note = { sourate: number; html: string; modifie: string }
+// V2. Une ligne par verset touché (absente = rien de coché, pas de note).
+export type Verset = { sourate: number; verset: number; memorise: boolean; tafsirLu: boolean; note: string }
+// verset absent = méditation sur toute la sourate. Étiquettes : simples mots, la liste se déduit des méditations.
+export type Meditation = {
+  id: number; sourate: number; verset?: number; titre: string; html: string
+  etiquettes: string[]; cree: string; modifie: string
+}
+// Référence libre dans le livre de tafsir, ex. « Tome 4 · page 112 ».
+export type RefTafsir = { sourate: number; texte: string }
 
 export const db = new Dexie('carnet-quran') as Dexie & {
   modeleTaches: EntityTable<Tache, 'id'>
   coches: EntityTable<Coche, 'sourate'>
   notes: EntityTable<Note, 'sourate'>
+  versets: EntityTable<Verset, 'sourate'>
+  meditations: EntityTable<Meditation, 'id'>
+  refsTafsir: EntityTable<RefTafsir, 'sourate'>
 }
 
 db.version(1).stores({
@@ -17,6 +29,11 @@ db.version(1).stores({
   coches: '[sourate+tache], sourate',
 })
 db.version(2).stores({ notes: 'sourate' })
+db.version(3).stores({
+  versets: '[sourate+verset], sourate',
+  meditations: '++id, sourate, *etiquettes',
+  refsTafsir: 'sourate',
+})
 
 // Liste de tâches par défaut (contexte.md §3.2), créée à la première ouverture.
 db.on('populate', (tx) => {
