@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { basculer, db } from './db.ts'
 import Losange from './Losange.tsx'
 import Notes from './Notes.tsx'
+import RefTafsir from './RefTafsir.tsx'
 import Versets from './Versets.tsx'
 import { SOURATES } from './sourates.ts'
 
@@ -43,7 +44,9 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
         </ul>
       </section>
 
-      <Versets sourate={n} total={s.versets} />
+      <Versets key={'versets' + n} sourate={n} total={s.versets} />
+
+      <RefTafsir key={'ref' + n} sourate={n} />
 
       <Notes key={n} sourate={n} />
 

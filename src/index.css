@@ -245,3 +245,13 @@ button { font: inherit; color: inherit; }
 }
 .fiche-note textarea::placeholder { color: var(--texte-barre); }
 .fiche-fermer { max-width: none; min-height: 50px; font-size: 15px; }
+
+/* V2 · Repli de la grille et référence du tafsir */
+.versets-plier { max-width: none; min-height: 48px; margin-bottom: 10px; font-size: 14px; }
+.ref-tafsir { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border: 1px solid var(--bordure); border-radius: 10px; }
+.ref-tafsir span { font-family: var(--police-titre); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--or-clair); }
+.ref-tafsir input {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--bordure); border-radius: 8px;
+  background: var(--surface); color: var(--texte); font: inherit; font-size: 16px;
+}
+.ref-tafsir input::placeholder { color: var(--texte-barre); }
