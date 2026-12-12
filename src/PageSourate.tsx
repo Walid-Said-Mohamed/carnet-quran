@@ -44,6 +44,7 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
         <h1>{s.translit}</h1>
         <span className="arche-detail">Sourate {s.n} · {s.fr} · {s.versets} versets · {s.revelation}</span>
       </header>
+      <div className="frise" aria-hidden="true" />
 
       <section aria-labelledby="titre-taches">
         <div className="section-titre">
@@ -75,7 +76,7 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
 
       <nav className="pied" aria-label="Sourates précédente et suivante">
         {n > 1 ? <button className="lien" onClick={() => onAller(n - 1)}>‹ {SOURATES[n - 2].translit}</button> : <span />}
-        <span className="pied-page">page {s.n}</span>
+        <span className="pied-page"><span className="visuellement-cache">page </span>{s.n}</span>
         {n < 114 ? <button className="lien" onClick={() => onAller(n + 1)}>{SOURATES[n].translit} ›</button> : <span />}
       </nav>
     </main>
