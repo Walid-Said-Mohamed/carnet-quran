@@ -53,3 +53,11 @@ export const basculer = (sourate: number, tache: number, cochee: boolean) =>
   cochee
     ? db.coches.delete([sourate, tache] as never)
     : db.coches.put({ sourate, tache, date: new Date().toISOString() })
+
+// Fusionne le changement ; une ligne sans rien de coché ni de note est supprimée.
+export const majVerset = (sourate: number, verset: number, changement: Partial<Verset>) =>
+  db.transaction('rw', db.versets, async () => {
+    const v: Verset = { sourate, verset, memorise: false, tafsirLu: false, note: '', ...(await db.versets.get([sourate, verset] as never)), ...changement }
+    if (v.memorise || v.tafsirLu || v.note) await db.versets.put(v)
+    else await db.versets.delete([sourate, verset] as never)
+  })

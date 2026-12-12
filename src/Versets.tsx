@@ -1,9 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { db } from './db.ts'
+import FicheVerset from './FicheVerset.tsx'
 
 // Grille des versets : doré = mémorisé, losange = tafsir lu, trait = note.
 export default function Versets({ sourate, total }: { sourate: number; total: number }) {
   const lignes = useLiveQuery(() => db.versets.where('sourate').equals(sourate).toArray(), [sourate])
+  const [ouvert, setOuvert] = useState<number | null>(null)
   const parVerset = new Map(lignes?.map((v) => [v.verset, v]))
   const nbMem = lignes?.filter((v) => v.memorise).length ?? 0
   const nbTaf = lignes?.filter((v) => v.tafsirLu).length ?? 0
@@ -29,6 +32,7 @@ export default function Versets({ sourate, total }: { sourate: number; total: nu
               <button
                 className={v?.memorise ? 'verset memorise' : 'verset'}
                 aria-label={['Verset ' + n, ...etats].join(', ')}
+                onClick={() => setOuvert(n)}
               >
                 {n}
                 <span className="verset-marques" aria-hidden="true">
@@ -40,6 +44,9 @@ export default function Versets({ sourate, total }: { sourate: number; total: nu
           )
         })}
       </ol>
+      {ouvert !== null && (
+        <FicheVerset sourate={sourate} verset={ouvert} total={total} ligne={parVerset.get(ouvert)} onAller={setOuvert} onFermer={() => setOuvert(null)} />
+      )}
     </section>
   )
 }
