@@ -18,7 +18,6 @@ const supprimerSiVide = (id: number) =>
 export default function MeditationEditeur({ id, onFermer }: { id: number; onFermer: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [m, setM] = useState<Meditation | null>(null)
-  const [nouvelle, setNouvelle] = useState('')
   const [confirmer, setConfirmer] = useState(false)
   const toutes = useLiveQuery(() => db.meditations.orderBy('etiquettes').uniqueKeys()) as string[] | undefined
 
@@ -31,18 +30,12 @@ export default function MeditationEditeur({ id, onFermer }: { id: number; onFerm
     setM((x) => (x ? { ...x, ...changement } : x))
     maj(id, changement)
   }
-  const ajouter = (e: string) => {
-    const t = e.trim().replace(/^./, (c) => c.toUpperCase()) // « patience » et « Patience » = même étiquette
-    if (m && t && !m.etiquettes.some((x) => x.toLowerCase() === t.toLowerCase())) changer({ etiquettes: [...m.etiquettes, t] })
-    setNouvelle('')
-  }
   const fermer = () => {
     onFermer()
     setTimeout(() => supprimerSiVide(id)) // après l'enregistrement du texte en attente
   }
 
   const s = m ? SOURATES[m.sourate - 1] : null
-  const suggestions = (toutes ?? []).filter((e) => !m?.etiquettes.some((x) => x.toLowerCase() === e.toLowerCase()))
 
   return (
     <dialog ref={ref} className="editeur-meditation" aria-labelledby="titre-editeur-meditation" onClose={fermer}>
@@ -64,31 +57,7 @@ export default function MeditationEditeur({ id, onFermer }: { id: number; onFerm
               {Array.from({ length: s.versets }, (_, i) => <option key={i + 1} value={i + 1}>Verset {i + 1}</option>)}
             </select>
           </label>
-          <div className="champ">
-            <span id="titre-etiquettes">Étiquettes</span>
-            {m.etiquettes.length > 0 && (
-              <ul className="etiquettes" aria-labelledby="titre-etiquettes">
-                {m.etiquettes.map((e) => (
-                  <li key={e}>
-                    <button className="etiquette active" aria-label={`Retirer l'étiquette ${e}`} onClick={() => changer({ etiquettes: m.etiquettes.filter((x) => x !== e) })}>
-                      {e} ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <form className="ajout-etiquette" onSubmit={(e) => { e.preventDefault(); ajouter(nouvelle) }}>
-              <input type="text" aria-label="Nouvelle étiquette" placeholder="Ex. : Patience" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
-              <button className="bouton-simple" type="submit">Ajouter</button>
-            </form>
-            {suggestions.length > 0 && (
-              <ul className="etiquettes" aria-label="Étiquettes déjà utilisées">
-                {suggestions.map((e) => (
-                  <li key={e}><button className="etiquette" onClick={() => ajouter(e)}>+ {e}</button></li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <ChampEtiquettes valeurs={m.etiquettes} toutes={toutes} onChanger={(etiquettes) => changer({ etiquettes })} />
           <Editeur
             initial={m.html}
             etiquette="Texte de la méditation"
@@ -107,5 +76,43 @@ export default function MeditationEditeur({ id, onFermer }: { id: number; onFerm
         </>
       )}
     </dialog>
+  )
+}
+
+// Étiquettes d'une méditation ou d'une entrée du journal : retirer, ajouter, ou reprendre une étiquette déjà utilisée.
+export function ChampEtiquettes({ valeurs, toutes, onChanger }: { valeurs: string[]; toutes?: string[]; onChanger: (e: string[]) => void }) {
+  const [nouvelle, setNouvelle] = useState('')
+  const ajouter = (e: string) => {
+    const t = e.trim().replace(/^./, (c) => c.toUpperCase()) // « patience » et « Patience » = même étiquette
+    if (t && !valeurs.some((x) => x.toLowerCase() === t.toLowerCase())) onChanger([...valeurs, t])
+    setNouvelle('')
+  }
+  const suggestions = (toutes ?? []).filter((e) => !valeurs.some((x) => x.toLowerCase() === e.toLowerCase()))
+  return (
+    <div className="champ">
+      <span id="titre-etiquettes">Étiquettes</span>
+      {valeurs.length > 0 && (
+        <ul className="etiquettes" aria-labelledby="titre-etiquettes">
+          {valeurs.map((e) => (
+            <li key={e}>
+              <button className="etiquette active" aria-label={`Retirer l'étiquette ${e}`} onClick={() => onChanger(valeurs.filter((x) => x !== e))}>
+                {e} ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="ajout-etiquette" onSubmit={(e) => { e.preventDefault(); ajouter(nouvelle) }}>
+        <input type="text" aria-label="Nouvelle étiquette" placeholder="Ex. : Patience" value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} />
+        <button className="bouton-simple" type="submit">Ajouter</button>
+      </form>
+      {suggestions.length > 0 && (
+        <ul className="etiquettes" aria-label="Étiquettes déjà utilisées">
+          {suggestions.map((e) => (
+            <li key={e}><button className="etiquette" onClick={() => ajouter(e)}>+ {e}</button></li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

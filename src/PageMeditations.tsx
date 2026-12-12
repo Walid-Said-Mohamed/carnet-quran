@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from './db.ts'
+import JournalEditeur from './JournalEditeur.tsx'
 import { CarteMeditation } from './Meditations.tsx'
 import MeditationEditeur from './MeditationEditeur.tsx'
+import { CarteJournal } from './PageJournal.tsx'
 import { SOURATES } from './sourates.ts'
 import { texteBrut } from './texte.ts'
 
@@ -16,8 +18,15 @@ export default function PageMeditations({ onSommaire, onSourate }: Props) {
   const [recherche, setRecherche] = useState('')
   const [choisie, setEtiquette] = useState<string | null>(null)
   const [ouverte, setOuverte] = useState<number | null>(null)
+  const [entreeOuverte, setEntreeOuverte] = useState<number | null>(null)
   const meditations = useLiveQuery(() => db.meditations.reverse().sortBy('cree'))
-  const etiquettes = useLiveQuery(() => db.meditations.orderBy('etiquettes').uniqueKeys()) as string[] | undefined
+  // Les étiquettes sont communes aux méditations et au journal.
+  const etiquettes = useLiveQuery(async () => {
+    const [m, j] = await Promise.all([db.meditations.orderBy('etiquettes').uniqueKeys(), db.journal.orderBy('etiquettes').uniqueKeys()])
+    return [...new Set([...m, ...j] as string[])].sort((a, b) => a.localeCompare(b, 'fr'))
+  })
+  const journal = useLiveQuery(async () =>
+    (await db.journal.toArray()).sort((a, b) => b.date.localeCompare(a.date) || b.cree.localeCompare(a.cree)))
   const notes = useLiveQuery(() => db.notes.toArray())
   const versets = useLiveQuery(() => db.versets.filter((v) => !!v.note).toArray())
 
@@ -28,6 +37,10 @@ export default function PageMeditations({ onSommaire, onSourate }: Props) {
   const resultats = (meditations ?? []).filter((m) =>
     (!etiquette || m.etiquettes.includes(etiquette)) &&
     trouve(m.titre, texteBrut(m.html), nomSourate(m.sourate), m.etiquettes.join(' ')))
+  // Le journal a sa propre page : on ne montre ses entrées ici que pour une recherche ou un filtre.
+  const entrees = q || etiquette ? (journal ?? []).filter((e) =>
+    (!etiquette || e.etiquettes.includes(etiquette)) &&
+    trouve(e.titre, texteBrut(e.html), e.sourate ? nomSourate(e.sourate) : '', e.etiquettes.join(' '))) : []
   // Les notes n'ont pas d'étiquette : on ne les montre que pour une recherche sans filtre.
   const autres = q && !etiquette ? [
     ...(notes ?? []).filter((n) => trouve(texteBrut(n.html))).map((n) => ({ cle: 'n' + n.sourate, sourate: n.sourate, quoi: "Ce que j'ai appris", texte: texteBrut(n.html) })),
@@ -62,6 +75,7 @@ export default function PageMeditations({ onSommaire, onSourate }: Props) {
       {meditations && (
         <p className="compte" aria-live="polite">
           {resultats.length} méditation{resultats.length > 1 ? 's' : ''}{autres.length > 0 && ` · ${autres.length} note${autres.length > 1 ? 's' : ''}`}
+          {entrees.length > 0 && ` · ${entrees.length} entrée${entrees.length > 1 ? 's' : ''} du journal`}
         </p>
       )}
       {meditations?.length === 0 && <p className="vide">Aucune méditation pour l'instant. Ajoute-en depuis la page d'une sourate.</p>}
@@ -88,7 +102,17 @@ export default function PageMeditations({ onSommaire, onSourate }: Props) {
         </section>
       )}
 
+      {entrees.length > 0 && (
+        <section aria-labelledby="titre-dans-journal" className="autres-notes">
+          <h2 id="titre-dans-journal" className="section-titre-seul">Dans ton journal</h2>
+          <ul className="liste-meditations">
+            {entrees.map((e) => <CarteJournal key={e.id} e={e} onOuvrir={() => setEntreeOuverte(e.id)} />)}
+          </ul>
+        </section>
+      )}
+
       {ouverte !== null && <MeditationEditeur id={ouverte} onFermer={() => setOuverte(null)} />}
+      {entreeOuverte !== null && <JournalEditeur id={entreeOuverte} onFermer={() => setEntreeOuverte(null)} />}
     </main>
   )
 }
