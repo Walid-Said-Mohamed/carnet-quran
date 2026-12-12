@@ -14,6 +14,11 @@ export type Meditation = {
 }
 // Référence libre dans le livre de tafsir, ex. « Tome 4 · page 112 ».
 export type RefTafsir = { sourate: number; texte: string }
+// V3. Entrée du journal : date du jour choisie (AAAA-MM-JJ), lien facultatif vers une sourate ou un verset.
+export type EntreeJournal = {
+  id: number; date: string; titre: string; html: string; etiquettes: string[]
+  sourate?: number; verset?: number; cree: string; modifie: string
+}
 
 export const db = new Dexie('carnet-quran') as Dexie & {
   modeleTaches: EntityTable<Tache, 'id'>
@@ -22,6 +27,7 @@ export const db = new Dexie('carnet-quran') as Dexie & {
   versets: EntityTable<Verset, 'sourate'>
   meditations: EntityTable<Meditation, 'id'>
   refsTafsir: EntityTable<RefTafsir, 'sourate'>
+  journal: EntityTable<EntreeJournal, 'id'>
 }
 
 db.version(1).stores({
@@ -34,6 +40,7 @@ db.version(3).stores({
   meditations: '++id, sourate, *etiquettes',
   refsTafsir: 'sourate',
 })
+db.version(4).stores({ journal: '++id, date, *etiquettes' })
 
 // Liste de tâches par défaut (contexte.md §3.2), créée à la première ouverture.
 db.on('populate', (tx) => {
