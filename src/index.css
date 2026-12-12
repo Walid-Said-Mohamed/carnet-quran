@@ -302,3 +302,11 @@ button.etiquette { min-height: 36px; padding: 0 12px; font-size: 14px; cursor: p
 .ajout-etiquette { display: flex; gap: 6px; }
 .ajout-etiquette input { flex: 1; }
 .supprimer-meditation { align-self: flex-start; }
+
+/* V2 · Page Méditations */
+.page-meditations { display: flex; flex-direction: column; gap: 12px; }
+.page-meditations .sommaire-entete { margin-bottom: 8px; }
+.page-meditations .recherche { margin: 0; }
+.filtre-etiquettes { margin: 0; }
+.compte { margin: 0; font-size: 14px; color: var(--texte-barre); }
+.autres-notes { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
