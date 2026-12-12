@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from './db.ts'
+import JournalEditeur from './JournalEditeur.tsx'
 import { SOURATES } from './sourates.ts'
 import { texteBrut } from './texte.ts'
 
@@ -12,6 +13,7 @@ const jourLocal = (date: string) => {
 
 export default function PageJournal({ onSommaire }: { onSommaire: () => void }) {
   const [choisie, setEtiquette] = useState<string | null>(null)
+  const [ouverte, setOuverte] = useState<number | null>(null)
   // Plus récente en haut ; à date égale, la dernière écrite d'abord.
   const entrees = useLiveQuery(async () =>
     (await db.journal.toArray()).sort((a, b) => b.date.localeCompare(a.date) || b.cree.localeCompare(a.cree)))
@@ -27,6 +29,12 @@ export default function PageJournal({ onSommaire }: { onSommaire: () => void }) 
     mois.at(-1)!.entrees.push(e)
   }
 
+  const nouvelle = async () => {
+    const maintenant = new Date()
+    const date = maintenant.toLocaleDateString('sv-SE') // AAAA-MM-JJ, en heure locale
+    setOuverte(await db.journal.add({ date, titre: '', html: '', etiquettes: [], cree: maintenant.toISOString(), modifie: maintenant.toISOString() }))
+  }
+
   return (
     <main className="page page-meditations">
       <header className="sommaire-entete">
@@ -34,6 +42,8 @@ export default function PageJournal({ onSommaire }: { onSommaire: () => void }) 
         <h1>Journal</h1>
         <div className="separateur" aria-hidden="true"><span /><i /><span /></div>
       </header>
+
+      <button className="bouton-ajout" onClick={nouvelle}>+ Nouvelle entrée</button>
 
       {etiquettes && etiquettes.length > 0 && (
         <ul className="etiquettes filtre-etiquettes" aria-label="Filtrer par étiquette">
@@ -57,27 +67,31 @@ export default function PageJournal({ onSommaire }: { onSommaire: () => void }) 
               const jour = jourLocal(e.date)
               const s = e.sourate ? SOURATES[e.sourate - 1] : null
               return (
-                <li key={e.id} className="carte-meditation carte-journal">
-                  <span className="journal-date">
-                    <span className="journal-jour">{jour.getDate()}</span>
-                    <span>{jour.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
-                  </span>
-                  <span className="journal-corps">
-                    <span className="carte-titre">{e.titre || 'Sans titre'}</span>
-                    {e.html && <span className="carte-texte">{texteBrut(e.html)}</span>}
-                    {(s || e.etiquettes.length > 0) && (
-                      <span className="carte-etiquettes">
-                        {s && <span className="carte-lien">{s.translit}{e.verset ? ` · v. ${e.verset}` : ''}</span>}
-                        {e.etiquettes.map((x) => <span key={x} className="etiquette">{x}</span>)}
-                      </span>
-                    )}
-                  </span>
+                <li key={e.id}>
+                  <button className="carte-meditation carte-journal" onClick={() => setOuverte(e.id)}>
+                    <span className="journal-date">
+                      <span className="journal-jour">{jour.getDate()}</span>
+                      <span>{jour.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
+                    </span>
+                    <span className="journal-corps">
+                      <span className="carte-titre">{e.titre || 'Sans titre'}</span>
+                      {e.html && <span className="carte-texte">{texteBrut(e.html)}</span>}
+                      {(s || e.etiquettes.length > 0) && (
+                        <span className="carte-etiquettes">
+                          {s && <span className="carte-lien">{s.translit}{e.verset ? ` · v. ${e.verset}` : ''}</span>}
+                          {e.etiquettes.map((x) => <span key={x} className="etiquette">{x}</span>)}
+                        </span>
+                      )}
+                    </span>
+                  </button>
                 </li>
               )
             })}
           </ul>
         </section>
       ))}
+
+      {ouverte !== null && <JournalEditeur id={ouverte} onFermer={() => setOuverte(null)} />}
     </main>
   )
 }
