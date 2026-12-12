@@ -8,9 +8,9 @@ import { SOURATES } from './sourates.ts'
 const simplifier = (t: string) =>
   t.toLowerCase().normalize('NFD').replace(/[̀-ͯ'’\-\s]/g, '')
 
-type Props = { onChoisir: (n: number) => void; onFermer: () => void; onReglages: () => void; onMeditations: () => void }
+type Props = { onChoisir: (n: number) => void; onFermer: () => void; onReglages: () => void; onMeditations: () => void; onJournal: () => void }
 
-export default function Sommaire({ onChoisir, onFermer, onReglages, onMeditations }: Props) {
+export default function Sommaire({ onChoisir, onFermer, onReglages, onMeditations, onJournal }: Props) {
   const [recherche, setRecherche] = useState('')
   const q = simplifier(recherche)
   const taches = useLiveQuery(() => db.modeleTaches.toCollection().primaryKeys())
@@ -29,6 +29,7 @@ export default function Sommaire({ onChoisir, onFermer, onReglages, onMeditation
         <div className="entete-liens">
           <button className="lien" onClick={onFermer}>‹ Couverture</button>
           <button className="lien" onClick={onMeditations}>Méditations</button>
+          <button className="lien" onClick={onJournal}>Journal</button>
           <button className="lien" onClick={onReglages}>Réglages</button>
         </div>
         <h1>Sommaire</h1>
