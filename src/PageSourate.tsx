@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useRef } from 'react'
 import { basculer, db } from './db.ts'
 import Losange from './Losange.tsx'
 import Meditations from './Meditations.tsx'
@@ -16,8 +17,27 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
   const faites = new Set(coches?.map((c) => c.tache))
   const nbFaites = taches?.filter((t) => faites.has(t.id)).length ?? 0
 
+  // Glisser vers la gauche = sourate suivante, vers la droite = précédente.
+  // Jamais pendant l'écriture, dans une fenêtre ouverte, ni pendant une sélection de texte.
+  const depart = useRef<{ x: number; y: number } | null>(null)
+  const debut = (e: React.TouchEvent) => {
+    const cible = e.target as Element
+    depart.current = e.touches.length === 1 && !cible.closest('input, textarea, select, [contenteditable="true"], dialog')
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+  }
+  const fin = (e: React.TouchEvent) => {
+    const d = depart.current
+    depart.current = null
+    if (!d || window.getSelection()?.toString()) return
+    const dx = e.changedTouches[0].clientX - d.x
+    const dy = e.changedTouches[0].clientY - d.y
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) / 2) return
+    if (dx < 0 && n < 114) onAller(n + 1)
+    if (dx > 0 && n > 1) onAller(n - 1)
+  }
+
   return (
-    <main className="page page-sourate">
+    <main className="page page-sourate" onTouchStart={debut} onTouchEnd={fin}>
       <button className="lien" onClick={onSommaire}>‹ Sommaire</button>
       <header className="arche">
         <span className="arabe arche-arabe" lang="ar">{s.arabe}</span>
