@@ -1,6 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { basculer, db } from './db.ts'
+import Losange from './Losange.tsx'
+import Meditations from './Meditations.tsx'
 import Notes from './Notes.tsx'
+import RefTafsir from './RefTafsir.tsx'
+import Versets from './Versets.tsx'
 import { SOURATES } from './sourates.ts'
 
 type Props = { n: number; onAller: (n: number) => void; onSommaire: () => void }
@@ -32,16 +36,7 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
             return (
               <li key={t.id}>
                 <button aria-pressed={cochee} onClick={() => basculer(n, t.id, cochee)}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                    {cochee ? (
-                      <>
-                        <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" fill="var(--or)" />
-                        <path d="M8 12.3l2.8 2.8L16.2 9.5" fill="none" stroke="var(--vert-nuit)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                      </>
-                    ) : (
-                      <rect x="5.5" y="5.5" width="13" height="13" transform="rotate(45 12 12)" fill="none" stroke="var(--or)" strokeWidth="1.6" />
-                    )}
-                  </svg>
+                  <Losange coche={cochee} />
                   <span className={cochee ? 'tache-faite' : undefined}>{t.libelle}</span>
                 </button>
               </li>
@@ -50,7 +45,13 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
         </ul>
       </section>
 
+      <Versets key={'versets' + n} sourate={n} total={s.versets} />
+
+      <RefTafsir key={'ref' + n} sourate={n} />
+
       <Notes key={n} sourate={n} />
+
+      <Meditations sourate={n} />
 
       <nav className="pied" aria-label="Sourates précédente et suivante">
         {n > 1 ? <button className="lien" onClick={() => onAller(n - 1)}>‹ {SOURATES[n - 2].translit}</button> : <span />}
