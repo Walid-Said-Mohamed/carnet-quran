@@ -13,29 +13,41 @@ export default function Notes({ sourate }: { sourate: number }) {
   return (
     <section aria-labelledby="titre-notes" className="notes">
       <h2 id="titre-notes" className="section-titre-seul">Ce que j'ai appris</h2>
-      {html === null ? <p className="vide">Chargement…</p> : <Editeur sourate={sourate} initial={html} />}
+      {html === null ? <p className="vide">Chargement…</p> : (
+        <Editeur
+          initial={html}
+          etiquette="Ce que j'ai appris"
+          indication="Écris ici ce que tu as appris…"
+          onEnregistrer={(h) => db.notes.put({ sourate, html: h, modifie: new Date().toISOString() })}
+        />
+      )}
     </section>
   )
 }
 
-function Editeur({ sourate, initial }: { sourate: number; initial: string }) {
+type PropsEditeur = { initial: string; etiquette: string; indication: string; onEnregistrer: (html: string) => void }
+
+// Éditeur de texte riche, enregistré 0,5 s après la dernière frappe (aussi utilisé par les méditations).
+export function Editeur({ initial, etiquette, indication, onEnregistrer }: PropsEditeur) {
   const enAttente = useRef<string | null>(null)
   const minuterie = useRef<number | undefined>(undefined)
+  const sauver = useRef(onEnregistrer)
+  useEffect(() => { sauver.current = onEnregistrer })
   const enregistrer = () => {
     window.clearTimeout(minuterie.current)
     if (enAttente.current === null) return
-    db.notes.put({ sourate, html: enAttente.current, modifie: new Date().toISOString() })
+    sauver.current(enAttente.current)
     enAttente.current = null
   }
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [3] }, codeBlock: false, code: false }),
-      Placeholder.configure({ placeholder: 'Écris ici ce que tu as appris…' }),
+      Placeholder.configure({ placeholder: indication }),
     ],
     content: initial,
     shouldRerenderOnTransaction: true,
-    editorProps: { attributes: { 'aria-label': "Ce que j'ai appris", class: 'editeur-zone' } },
+    editorProps: { attributes: { 'aria-label': etiquette, class: 'editeur-zone' } },
     onUpdate: ({ editor }) => {
       enAttente.current = editor.isEmpty ? '' : editor.getHTML()
       window.clearTimeout(minuterie.current)
@@ -50,7 +62,7 @@ function Editeur({ sourate, initial }: { sourate: number; initial: string }) {
       window.removeEventListener('pagehide', enregistrer)
       enregistrer()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- enregistrer ne lit que des refs et la sourate, fixe pour ce composant
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- enregistrer ne lit que des refs
   }, [])
 
   if (!editor) return null
