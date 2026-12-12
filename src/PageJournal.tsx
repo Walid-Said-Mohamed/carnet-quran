@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { db } from './db.ts'
+import { db, type EntreeJournal } from './db.ts'
 import JournalEditeur from './JournalEditeur.tsx'
 import { SOURATES } from './sourates.ts'
 import { texteBrut } from './texte.ts'
@@ -9,6 +9,31 @@ import { texteBrut } from './texte.ts'
 const jourLocal = (date: string) => {
   const [a, m, j] = date.split('-').map(Number)
   return new Date(a, m - 1, j)
+}
+
+export function CarteJournal({ e, onOuvrir }: { e: EntreeJournal; onOuvrir: () => void }) {
+  const jour = jourLocal(e.date)
+  const s = e.sourate ? SOURATES[e.sourate - 1] : null
+  return (
+    <li>
+      <button className="carte-meditation carte-journal" onClick={onOuvrir}>
+        <span className="journal-date">
+          <span className="journal-jour">{jour.getDate()}</span>
+          <span>{jour.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
+        </span>
+        <span className="journal-corps">
+          <span className="carte-titre">{e.titre || 'Sans titre'}</span>
+          {e.html && <span className="carte-texte">{texteBrut(e.html)}</span>}
+          {(s || e.etiquettes.length > 0) && (
+            <span className="carte-etiquettes">
+              {s && <span className="carte-lien">{s.translit}{e.verset ? ` · v. ${e.verset}` : ''}</span>}
+              {e.etiquettes.map((x) => <span key={x} className="etiquette">{x}</span>)}
+            </span>
+          )}
+        </span>
+      </button>
+    </li>
+  )
 }
 
 export default function PageJournal({ onSommaire }: { onSommaire: () => void }) {
@@ -63,30 +88,7 @@ export default function PageJournal({ onSommaire }: { onSommaire: () => void }) 
         <section key={m.nom} aria-label={m.nom} className="journal-mois">
           <h2 className="section-titre-seul">{m.nom}</h2>
           <ul className="liste-meditations">
-            {m.entrees.map((e) => {
-              const jour = jourLocal(e.date)
-              const s = e.sourate ? SOURATES[e.sourate - 1] : null
-              return (
-                <li key={e.id}>
-                  <button className="carte-meditation carte-journal" onClick={() => setOuverte(e.id)}>
-                    <span className="journal-date">
-                      <span className="journal-jour">{jour.getDate()}</span>
-                      <span>{jour.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
-                    </span>
-                    <span className="journal-corps">
-                      <span className="carte-titre">{e.titre || 'Sans titre'}</span>
-                      {e.html && <span className="carte-texte">{texteBrut(e.html)}</span>}
-                      {(s || e.etiquettes.length > 0) && (
-                        <span className="carte-etiquettes">
-                          {s && <span className="carte-lien">{s.translit}{e.verset ? ` · v. ${e.verset}` : ''}</span>}
-                          {e.etiquettes.map((x) => <span key={x} className="etiquette">{x}</span>)}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
+            {m.entrees.map((e) => <CarteJournal key={e.id} e={e} onOuvrir={() => setOuverte(e.id)} />)}
           </ul>
         </section>
       ))}
