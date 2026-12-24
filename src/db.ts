@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie'
+import { SOURATES } from './sourates.ts'
 
 export type Tache = { id: number; libelle: string; ordre: number }
 // Une ligne par case cochée : on la supprime quand on décoche.
@@ -56,10 +57,17 @@ db.on('populate', (tx) => {
   )
 })
 
+// « Mémoriser la sourate » : 6e tâche créée ci-dessus. Son id ne change pas si on la renomme ou la déplace.
+const TACHE_MEMORISER = 6
+
+// Cocher ou décocher « Mémoriser la sourate » fait de même pour tous ses versets (notes et tafsir lu gardés).
 export const basculer = (sourate: number, tache: number, cochee: boolean) =>
-  cochee
-    ? db.coches.delete([sourate, tache] as never)
-    : db.coches.put({ sourate, tache, date: new Date().toISOString() })
+  db.transaction('rw', db.coches, db.versets, async () => {
+    if (cochee) await db.coches.delete([sourate, tache] as never)
+    else await db.coches.put({ sourate, tache, date: new Date().toISOString() })
+    if (tache !== TACHE_MEMORISER) return
+    for (let verset = 1; verset <= SOURATES[sourate - 1].versets; verset++) await majVerset(sourate, verset, { memorise: !cochee })
+  })
 
 // Fusionne le changement ; une ligne sans rien de coché ni de note est supprimée.
 export const majVerset = (sourate: number, verset: number, changement: Partial<Verset>) =>
