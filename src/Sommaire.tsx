@@ -8,14 +8,14 @@ import { SOURATES } from './sourates.ts'
 const simplifier = (t: string) =>
   t.toLowerCase().normalize('NFD').replace(/[̀-ͯ'’\-\s]/g, '')
 
-type Props = { onChoisir: (n: number) => void; onFermer: () => void; onReglages: () => void; onMeditations: () => void; onJournal: () => void }
+type Props = { onChoisir: (n: number) => void; onFermer: () => void; onReglages: () => void; onNotes: () => void }
 
-export default function Sommaire({ onChoisir, onFermer, onReglages, onMeditations, onJournal }: Props) {
+export default function Sommaire({ onChoisir, onFermer, onReglages, onNotes }: Props) {
   const [recherche, setRecherche] = useState('')
   const q = simplifier(recherche)
   const taches = useLiveQuery(() => db.modeleTaches.toCollection().primaryKeys())
   const coches = useLiveQuery(() => db.coches.toArray())
-  const nbAutres = useLiveQuery(async () => (await db.notes.count()) + (await db.versets.count()) + (await db.meditations.count()) + (await db.journal.count()))
+  const nbAutres = useLiveQuery(async () => (await db.versets.count()) + (await db.mesNotes.count()))
   const rappel = (coches?.length || nbAutres) && sauvegardeAncienne()
   const parSourate = new Map<number, number>()
   for (const c of coches ?? []) if (taches?.includes(c.tache)) parSourate.set(c.sourate, (parSourate.get(c.sourate) ?? 0) + 1)
@@ -28,8 +28,7 @@ export default function Sommaire({ onChoisir, onFermer, onReglages, onMeditation
       <header className="sommaire-entete">
         <div className="entete-liens">
           <button className="lien" onClick={onFermer}>‹ Couverture</button>
-          <button className="lien" onClick={onMeditations}>Méditations</button>
-          <button className="lien" onClick={onJournal}>Journal</button>
+          <button className="lien" onClick={onNotes}>Mes notes</button>
           <button className="lien" onClick={onReglages}>Réglages</button>
         </div>
         <h1>Sommaire</h1>
