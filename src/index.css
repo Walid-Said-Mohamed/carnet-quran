@@ -150,10 +150,9 @@ button { font: inherit; color: inherit; }
 .sommaire-progres { flex: none; font-size: 13px; color: var(--texte-doux); }
 .sommaire-progres.complet { color: var(--or-clair); }
 
-/* Notes */
-.notes { display: flex; flex-direction: column; gap: 8px; }
+/* Éditeur de texte */
 .section-titre-seul { margin: 0; font-family: var(--police-titre); font-size: 17px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--or-clair); }
-.editeur { border: 1px solid var(--bordure); border-radius: 10px; overflow: hidden; }
+.editeur { position: relative; border: 1px solid var(--bordure); border-radius: 10px; overflow: hidden; }
 .barre-outils { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--bordure); background: var(--surface); }
 .barre-outils button {
   min-height: 44px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px;
@@ -256,21 +255,20 @@ button { font: inherit; color: inherit; }
 }
 .ref-tafsir input::placeholder { color: var(--texte-barre); }
 
-/* V2 · Méditations */
-.meditations { display: flex; flex-direction: column; gap: 10px; }
-.meditations .section-titre { margin-bottom: 0; }
+/* Mes notes : partie d'une sourate, cartes, étiquettes et éditeur plein écran */
+.notes { display: flex; flex-direction: column; gap: 10px; }
+.notes .section-titre { margin-bottom: 0; }
 .bouton-ajout {
   min-height: 48px; border: 1.5px dashed var(--or-fonce); border-radius: 10px; background: none;
   color: var(--or-clair); font: inherit; font-size: 15px; cursor: pointer;
 }
-.liste-meditations, .etiquettes { list-style: none; margin: 0; padding: 0; }
-.liste-meditations { display: flex; flex-direction: column; gap: 10px; }
-.carte-meditation {
+.liste-notes, .etiquettes { list-style: none; margin: 0; padding: 0; }
+.liste-notes { display: flex; flex-direction: column; gap: 10px; }
+.carte-note {
   width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; cursor: pointer;
   border: 1px solid var(--bordure); border-radius: 12px; background: var(--surface); color: var(--texte); font: inherit;
 }
-.carte-entete { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--texte-barre); }
-.carte-lien { color: var(--or-clair); }
+.carte-lien { font-size: 13px; color: var(--or-clair); }
 .carte-titre { font-size: 17px; font-weight: 600; unicode-bidi: plaintext; }
 .carte-texte {
   font-size: 15px; line-height: 1.5; color: var(--texte-doux); unicode-bidi: plaintext;
@@ -282,16 +280,16 @@ button { font: inherit; color: inherit; }
 }
 button.etiquette { min-height: 36px; padding: 0 12px; font-size: 14px; cursor: pointer; }
 .etiquette.active { background: var(--or); border-color: var(--or); color: var(--vert-nuit); }
-.editeur-meditation {
+.editeur-note {
   box-sizing: border-box; width: 100%; max-width: 560px; height: 100dvh; max-height: none; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   border: 0; background: var(--vert-nuit); color: var(--texte); overflow-y: auto;
 }
-.editeur-meditation[open] { display: flex; flex-direction: column; gap: 14px; }
-.editeur-meditation > * { flex-shrink: 0; }
-.editeur-meditation::backdrop { background: var(--vert-nuit); }
-.editeur-meditation-haut { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.editeur-meditation-haut .lien { justify-self: start; }
-.editeur-meditation-haut h2 { margin: 0; font-family: var(--police-titre); font-size: 20px; font-weight: 600; letter-spacing: .06em; color: var(--or-clair); }
+.editeur-note[open] { display: flex; flex-direction: column; gap: 14px; }
+.editeur-note > * { flex-shrink: 0; }
+.editeur-note::backdrop { background: var(--vert-nuit); }
+.editeur-note-haut { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.editeur-note-haut .lien { justify-self: start; }
+.editeur-note-haut h2 { margin: 0; font-family: var(--police-titre); font-size: 20px; font-weight: 600; letter-spacing: .06em; color: var(--or-clair); }
 .champ { display: flex; flex-direction: column; gap: 6px; }
 .champ > span { font-family: var(--police-titre); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--or-clair); }
 .champ input, .champ select {
@@ -301,27 +299,24 @@ button.etiquette { min-height: 36px; padding: 0 12px; font-size: 14px; cursor: p
 .champ input::placeholder { color: var(--texte-barre); }
 .ajout-etiquette { display: flex; gap: 6px; }
 .ajout-etiquette input { flex: 1; }
-.supprimer-meditation { align-self: flex-start; }
+.supprimer-note { align-self: flex-start; }
 
-/* V2 · Page Méditations */
-.page-meditations { display: flex; flex-direction: column; gap: 12px; }
-.page-meditations .sommaire-entete { margin-bottom: 8px; }
-.page-meditations .recherche { margin: 0; }
+/* Page « Mes notes » */
+.page-notes { display: flex; flex-direction: column; gap: 12px; }
+.page-notes .sommaire-entete { margin-bottom: 8px; }
+.page-notes .recherche { margin: 0; }
 .filtre-etiquettes { margin: 0; }
 .compte { margin: 0; font-size: 14px; color: var(--texte-barre); }
-.autres-notes { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-
-/* V3 · Journal */
-.journal-mois { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-.carte-journal { flex-direction: row; gap: 14px; }
-.lien-journal { display: flex; flex-direction: column; gap: 8px; }
-.journal-date {
+.notes-mois { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.carte-datee { flex-direction: row; gap: 14px; }
+.lien-sourate { display: flex; flex-direction: column; gap: 8px; }
+.carte-date {
   flex: none; width: 44px; padding-right: 12px; border-right: 1px solid var(--bordure);
-  display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--texte-doux);
+  display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 12px; color: var(--texte-doux);
 }
-.journal-jour { font-family: var(--police-titre); font-size: 22px; line-height: 1.1; color: var(--or-clair); }
-.journal-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.journal-corps .carte-etiquettes { align-items: center; font-size: 13px; }
+.carte-jour { font-family: var(--police-titre); font-size: 22px; line-height: 1.1; color: var(--or-clair); }
+.carte-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.carte-corps .carte-etiquettes { align-items: center; }
 
 /* V3 · Page tournée : la page se soulève (suivante) ou retombe (précédente) autour de son bord gauche. */
 html[data-tourne]::view-transition-old(root),
@@ -348,14 +343,13 @@ html[data-tourne="precedente"]::view-transition-new(root) { z-index: 1; animatio
 }
 /* Titres de section : losange doré, titre, puis un filet jusqu'au badge. */
 .page-sourate .section-titre { gap: 10px; }
-.page-sourate .section-titre h2, .page-sourate .section-titre-seul { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.page-sourate .section-titre h2::before, .page-sourate .section-titre-seul::before {
+.page-sourate .section-titre h2 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.page-sourate .section-titre h2::before {
   content: ''; flex: none; width: 8px; height: 8px; background: var(--or); transform: rotate(45deg);
 }
-.page-sourate .section-titre h2::after, .page-sourate .section-titre-seul::after { content: ''; flex: 1; height: 1px; background: var(--or-fonce); }
-/* Coins dorés autour de « Ce que j'ai appris ». */
-.page-sourate .notes .editeur { position: relative; }
-.page-sourate .notes .editeur::after {
+.page-sourate .section-titre h2::after { content: ''; flex: 1; height: 1px; background: var(--or-fonce); }
+/* Coins dorés autour de la zone d'écriture d'une note. */
+.editeur::after {
   --c: linear-gradient(var(--or), var(--or));
   content: ''; position: absolute; inset: 4px; pointer-events: none;
   background:

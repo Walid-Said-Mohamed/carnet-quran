@@ -4,11 +4,10 @@ import Couverture from './Couverture.tsx'
 import Sommaire from './Sommaire.tsx'
 import PageSourate from './PageSourate.tsx'
 import Reglages from './Reglages.tsx'
-import PageMeditations from './PageMeditations.tsx'
-import PageJournal from './PageJournal.tsx'
+import PageNotes from './PageNotes.tsx'
 
-// 'couverture', 'sommaire', 'reglages', 'meditations', 'journal', ou le numéro de la sourate ouverte.
-type Vue = 'couverture' | 'sommaire' | 'reglages' | 'meditations' | 'journal' | number
+// 'couverture', 'sommaire', 'reglages', 'notes', ou le numéro de la sourate ouverte.
+type Vue = 'couverture' | 'sommaire' | 'reglages' | 'notes' | number
 
 export default function App() {
   const [vue, setVue] = useState<Vue>('couverture')
@@ -27,9 +26,8 @@ export default function App() {
     t.finished.finally(() => delete racine.dataset.tourne)
   }
   if (vue === 'couverture') return <Couverture onOuvrir={() => setVue('sommaire')} />
-  if (vue === 'sommaire') return <Sommaire onChoisir={setVue} onFermer={() => setVue('couverture')} onReglages={() => setVue('reglages')} onMeditations={() => setVue('meditations')} onJournal={() => setVue('journal')} />
-  if (vue === 'meditations') return <PageMeditations onSommaire={() => setVue('sommaire')} onSourate={setVue} />
-  if (vue === 'journal') return <PageJournal onSommaire={() => setVue('sommaire')} />
+  if (vue === 'sommaire') return <Sommaire onChoisir={setVue} onFermer={() => setVue('couverture')} onReglages={() => setVue('reglages')} onNotes={() => setVue('notes')} />
+  if (vue === 'notes') return <PageNotes onSommaire={() => setVue('sommaire')} onSourate={setVue} />
   if (vue === 'reglages') return <Reglages onFermer={() => setVue('sommaire')} />
   return <PageSourate n={vue} onAller={tourner} onSommaire={() => setVue('sommaire')} />
 }

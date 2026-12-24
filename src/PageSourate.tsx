@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef } from 'react'
 import { basculer, db } from './db.ts'
 import Losange from './Losange.tsx'
-import Meditations from './Meditations.tsx'
 import Notes from './Notes.tsx'
 import RefTafsir from './RefTafsir.tsx'
 import Versets from './Versets.tsx'
@@ -70,9 +69,7 @@ export default function PageSourate({ n, onAller, onSommaire }: Props) {
 
       <RefTafsir key={'ref' + n} sourate={n} />
 
-      <Notes key={n} sourate={n} />
-
-      <Meditations sourate={n} />
+      <Notes key={'notes' + n} sourate={n} />
 
       <nav className="pied" aria-label="Sourates précédente et suivante">
         {n > 1 ? <button className="lien" onClick={() => onAller(n - 1)}>‹ {SOURATES[n - 2].translit}</button> : <span />}
